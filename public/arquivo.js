@@ -1,240 +1,328 @@
-   const currencies = {
-     real: {
-      valorMoeda: 1,
-       locale: 'pt-BR',
-       currency: 'BRL',
-       name: 'Real Brasileiro',
-       image: 'https://img.freepik.com/vetores-premium/brasil-como-um-icone-brilhante-redondo_1222108-165.jpg?semt=ais_hybrid&w=740&q=80'
-  },
-    dolar: { 
-      locale: 'en-US',
-      currency: 'USD',
-      name: 'Dólar Americano',
-      image: 'https://thumbs.dreamstime.com/b/bandeira-do-estados-unidos-da-am%C3%A9rica-%C3%ADcone-lustroso-vetor-crach%C3%A1-americano-isolado-132659192.jpg'
-  },
-    euro: {
-      locale: 'de-DE',
-      currency: 'EUR',
-      name: 'Euro',
-      image: 'https://png.pngtree.com/png-clipart/20190614/original/pngtree-euro-icon-png-image_3700417.jpg'
-  },
-    bitcoin: {
-      locale: 'en-US',
-      currency: 'BTC',
-      name: 'Bitcoin',
-      image: 'https://www.shutterstock.com/image-vector/bitcoin-orange-logo-icon-circle-600nw-2529375087.jpg'
-  },
-    yuan: {
-      locale: 'zh-CN',
-      currency: 'CNY',
-      name: 'Yuan',
-      image: 'https://static.vecteezy.com/ti/vetor-gratis/p1/14337198-simbolo-de-yuan-chines-vetor.jpg'
-  },
-    libra: {
-      locale: 'en-GB',
-      currency: 'GBP',
-      name: 'Libra Esterlina',
-      image: 'https://static.vecteezy.com/ti/vetor-gratis/p1/5720180-libra-icone-moeda-britanica-simbolo-ilustracao-moeda-simbolo-gratis-vetor.jpg'
-  },
-  iene: {
-      locale: 'ja-JP',
-      currency: 'JPY',
-      name: 'Iene Japonês',
-      image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSZJLd-i6Epo-wGws_f15YeP78TKPge1x9S3o9pIUqEEg&s=10'
-  }
+const currencies = {
+	real: {
+		locale: "pt-BR",
+		currency: "BRL",
+		symbol: "R$",
+		name: "Real Brasileiro",
+		image: "./assets/brl.svg",
+	},
+	dolar: {
+		locale: "en-US",
+		currency: "USD",
+		symbol: "US$",
+		name: "Dólar Americano",
+		image: "./assets/usd.svg",
+	},
+	euro: {
+		locale: "de-DE",
+		symbol: "€",
+		currency: "EUR",
+		name: "Euro",
+		image: "./assets/eur.svg",
+	},
+	bitcoin: {
+		locale: "en-US",
+		symbol: "₿",
+		currency: "BTC",
+		name: "Bitcoin",
+		image: "./assets/btc.svg",
+	},
+	yuan: {
+		locale: "zh-CN",
+		symbol: "¥",
+		currency: "CNY",
+		name: "Yuan",
+		image: "./assets/cny.svg",
+	},
+	libra: {
+		locale: "en-GB",
+		symbol: "£",
+		currency: "GBP",
+		name: "Libra Esterlina",
+		image: "./assets/gbp.svg",
+	},
+	iene: {
+		locale: "ja-JP",
+		symbol: "¥",
+		currency: "JPY",
+		name: "Iene Japonês",
+		image: "./assets/jpy.svg",
+	},
 };
 
-const convertButton = document.querySelector('.convert-button')
-const currencyFromSelect = document.querySelector('.currency-to-select')
-const currencyToSelect = document.querySelector('.currency-select')
-const elementoVariacao = document.querySelector('.moeda-variacao')
-const elementoLimites = document.querySelector('.moeda-limites')
+const converterForm = document.querySelector(".converter-form");
+const currencyFromSelect = document.querySelector(".currency-from");
+const currencyToSelect = document.querySelector(".currency-to");
+const amountInput = document.querySelector(".input-convertor");
+const errorMessage = document.querySelector(".error-message");
+const invertButton = document.querySelector(".invert-button");
+const convertButton = document.querySelector(".convert-button");
+const adicionarValorButtons = document.querySelectorAll(".adicionar-valor");
+const limparValorButton = document.querySelector(".limpar-valor");
+
+const elementoVariacao = document.querySelector(".moeda-variacao");
+const elementoLimites = document.querySelector(".moeda-limites");
 
 let meuGraficoInstancia = null;
-let periodoSelecionado = '7'
+let periodoSelecionado = "7";
 
-window.convertValues = async (showAlert = true) => {
-const rawValue = document.querySelector('.input-convertor').value
-const inputConvertorValue = Number(rawValue)
+limparValorButton.addEventListener("click", () => {
+	amountInput.value = "";
+	clearError();
+	document.querySelector(".valor-converter").textContent = "R$ 0,00";
+	document.querySelector(".valor-convertido").textContent = "US$ 0,00";
+	elementoVariacao.textContent = "";
+	elementoLimites.textContent = "";
+});
 
-if (isNaN(inputConvertorValue) || inputConvertorValue <= 0) {
-    if (showAlert) alert('Por favor, insira um valor válido.');
-    return;
-  }
+function showError(message) {
+	errorMessage.textContent = message;
+	amountInput.classList.add("input-error");
+}
 
-  const deMoeda = currencyFromSelect.value;
-  const paraMoeda = currencyToSelect.value;
+function clearError() {
+	errorMessage.textContent = "";
+	amountInput.classList.remove("input-error");
+}
 
-  try {
-    const response = await fetch(`/converter?valor=${inputConvertorValue}&de=${deMoeda}&para=${paraMoeda}`);
-    const data = await response.json();
-  
-   if (data.erro) {
-      if (showAlert) alert(data.erro);
-      return
-    }
+async function convertValues(showValidation = true) {
+	const inputConvertorValue = Number(amountInput.value);
 
-document.querySelector('.valor-converter').innerHTML = data.valorOriginal
-document.querySelector('.valor-convertido').innerHTML = data.resultado
+	if (Number.isNaN(inputConvertorValue) || inputConvertorValue <= 0) {
+		if (showValidation) showError("Por favor, insira um valor maior que zero.");
+		return;
+	}
 
-    // 🛠️ SEÇÃO INSTALADA: Lógica para exibir a variação com setas e cores dinâmicas
-    if (deMoeda === 'real' && paraMoeda === 'real') {
-      elementoVariacao.innerHTML = ''; // Se for Real para Real, esvazia o texto
-    } else {
-      const varNumero = Number(data.variacao);
-      const varFormatada = varNumero.toFixed(2) + '%';
+	clearError();
 
-      // Reseta as classes antigas para não misturar verde com vermelho
-      elementoVariacao.classList.remove('alta', 'baixa');
+	const deMoeda = currencyFromSelect.value;
+	const paraMoeda = currencyToSelect.value;
 
-      if (varNumero > 0) {
-        // Se subiu: coloca a seta para cima e pinta de verde (classe alta)
-        elementoVariacao.innerHTML = `▲ +${varFormatada} hoje`;
-        elementoVariacao.classList.add('alta');
-      } else if (varNumero < 0) {
-        // Se caiu: coloca a seta para baixo e pinta de vermelho (classe baixa)
-        elementoVariacao.innerHTML = `▼ ${varFormatada} hoje`;
-        elementoVariacao.classList.add('baixa');
-      } else {
-        // Se ficou exatamente estável (0%)
-        elementoVariacao.innerHTML = `0.00% hoje`;
-      }
-       if (elementoLimites) {
-        const moedaAlvo = deMoeda === 'real' ? paraMoeda : deMoeda;
-        const confMoeda = currencies[moedaAlvo];
-        
-        // Determina quantas casas decimais usar (Bitcoin precisa de mais casas)
-        const casasDecimais = confMoeda.currency === 'BTC' ? 4 : 2;
-        const maximoText = Number(data.maxima).toFixed(casasDecimais);
-        const minimoText = Number(data.minima).toFixed(casasDecimais);
+	if (showValidation && convertButton) {
+		convertButton.disabled = true;
+		convertButton.textContent = "Convertendo...";
+	}
 
-        // Se a moeda de destino for Real, exibe o símbolo R$. Caso contrário, exibe o símbolo da moeda estrangeira
-        const simboloExibicao = paraMoeda === 'real' ? 'R$' : (confMoeda.currency === 'USD' ? 'US$' : (confMoeda.currency === 'EUR' ? '€' : ''));
+	try {
+		const response = await fetch(
+			`/converter?valor=${inputConvertorValue}&de=${deMoeda}&para=${paraMoeda}`,
+		);
+		const data = await response.json();
 
-        elementoLimites.innerHTML = `Mín: ${simboloExibicao} ${minimoText} | Máx: ${simboloExibicao} ${maximoText}`;
-      }
-    }
-  } catch (error) {
-    console.error('Erro ao conectar com o servidor local:', error);
-  }
+		if (data.erro) {
+			if (showValidation) showError(data.erro);
+			return;
+		}
+
+		document.querySelector(".valor-converter").textContent = data.valorOriginal;
+		document.querySelector(".valor-convertido").textContent = data.resultado;
+
+		if (deMoeda === "real" && paraMoeda === "real") {
+			elementoVariacao.textContent = "";
+			elementoLimites.textContent = "";
+		} else {
+			const varNumero = Number(data.variacao);
+			const varFormatada = `${varNumero.toFixed(2)}%`;
+
+			elementoVariacao.classList.remove("alta", "baixa");
+
+			if (varNumero > 0) {
+				elementoVariacao.textContent = `▲ ${varFormatada} hoje`;
+				elementoVariacao.classList.add("alta");
+			} else if (varNumero < 0) {
+				elementoVariacao.textContent = `▼ ${varFormatada} hoje`;
+				elementoVariacao.classList.add("baixa");
+			} else {
+				elementoVariacao.textContent = `0.00% hoje`;
+			}
+
+			if (elementoLimites) {
+				const moedaAlvo = deMoeda === "real" ? paraMoeda : deMoeda;
+				const confMoeda = currencies[moedaAlvo];
+
+				const isValorMuitoPequeno = Number(data.minima) < 1;
+				const casasDecimais =
+					confMoeda.currency === "BTC" ? 6 : isValorMuitoPequeno ? 4 : 2;
+				const maximoText = Number(data.maxima).toFixed(casasDecimais);
+				const minimoText = Number(data.minima).toFixed(casasDecimais);
+
+				const simboloExibicao =
+					data.simboloLimite ||
+					(paraMoeda === "real" ? currencies.real.symbol : confMoeda.symbol);
+
+				elementoLimites.textContent = `Mín: ${simboloExibicao} ${minimoText} | Máx: ${simboloExibicao} ${maximoText}`;
+			}
+		}
+	} catch (error) {
+		console.error("Erro ao conectar com o servidor local:", error);
+		if (showValidation) showError("Erro de conexão com o servidor.");
+	} finally {
+		if (showValidation && convertButton) {
+			convertButton.disabled = false;
+			convertButton.textContent = "Converter";
+		}
+	}
 }
 
 async function atualizarGrafico() {
-  // O gráfico vai mostrar a tendência da moeda que NÃO for o Real.
-  // Se "De" for Real, olhamos a tendência do "Para". Se "De" for estrangeira, olhamos a tendência dela.
-  const moedaParaHistorico = currencyFromSelect.value === 'real' ? currencyToSelect.value : currencyFromSelect.value;
-  const container = document.querySelector('.grafico-container');
+	const moedaParaHistorico =
+		currencyFromSelect.value === "real"
+			? currencyToSelect.value
+			: currencyFromSelect.value;
+	const container = document.querySelector(".grafico-container");
 
-  // Se as duas moedas selecionadas forem Real, ocultamos a caixinha do gráfico por lógica
-  if (currencyFromSelect.value === 'real' && currencyToSelect.value === 'real') {
-    container.style.display = 'none';
-    return;
-  }
-  container.style.display = 'flex';
+	if (
+		currencyFromSelect.value === "real" &&
+		currencyToSelect.value === "real"
+	) {
+		container.style.display = "none";
+		return;
+	}
+	container.style.display = "flex";
 
-  try {
-    const response = await fetch(`/historico?moeda=${moedaParaHistorico}&dias=${periodoSelecionado}`);
-    const dados = await response.json();
+	try {
+		const response = await fetch(
+			`/historico?moeda=${moedaParaHistorico}&dias=${periodoSelecionado}`,
+		);
+		const dados = await response.json();
 
-    if (dados.erro) {
-      console.warn(dados.erro);
-      return;
-    }
+		if (dados.erro) {
+			console.warn(dados.erro);
+			return;
+		}
 
-    // Mapeia e divide os dados em rótulos (datas) e valores (preços) exigidos pelo Chart.js [Docs]
-    const rotulosDatas = dados.map(item => item.data);
-    const valoresPrecos = dados.map(item => item.preco);
+		const rotulosDatas = dados.map((item) => item.data);
+		const valoresPrecos = dados.map((item) => item.preco);
 
-    const ctx = document.getElementById('canvasGrafico').getContext('2d');
+		const ctx = document.getElementById("canvasGrafico").getContext("2d");
 
-    // REGRA DO CHART.JS: Se o gráfico já existir na tela, precisamos destruí-lo antes de criar o novo [Docs]
-    if (meuGraficoInstancia) {
-      meuGraficoInstancia.destroy();
-    }
+		if (meuGraficoInstancia) {
+			meuGraficoInstancia.destroy();
+		}
 
-    // Configuração oficial de design do Chart.js combinando perfeitamente com seu CSS [Docs]
-    meuGraficoInstancia = new Chart(ctx, {
-      type: 'line',
-      data: {
-        labels: rotulosDatas,
-        datasets: [{
-          label: `Preço em Real (${currencies[moedaParaHistorico].currency})`,
-          data: valoresPrecos,
-          borderColor: '#38bdf8', // Azul claro brilhante igual seus destaques do CSS
-          backgroundColor: 'rgba(56, 189, 248, 0.1)', // Sombra azul transparente abaixo da linha
-          borderWidth: 3,
-          tension: 0.3, // Deixa a linha do gráfico curvada e elegante
-          pointBackgroundColor: '#4ade80', // Pontos em verde igual seu resultado convertido
-          pointRadius: 4
-        }]
-      },
-      options: {
-        responsive: true,
-        plugins: {
-          legend: { display: false } // Oculta legenda para economizar espaço no card
-        },
-        scales: {
-          x: { grid: { display: false }, ticks: { color: '#94a3b8' } },
-          y: { grid: { color: '#334155' }, ticks: { color: '#94a3b8' } }
-        }
-      }
-    });
+		meuGraficoInstancia = new Chart(ctx, {
+			type: "line",
+			data: {
+				labels: rotulosDatas,
+				datasets: [
+					{
+						label: `Preço em Real (${currencies[moedaParaHistorico].currency})`,
+						data: valoresPrecos,
+						borderColor: "#38bdf8",
+						backgroundColor: "rgba(56, 189, 248, 0.1)",
+						borderWidth: 3,
+						tension: 0.3,
+						pointBackgroundColor: "#4ade80",
+						pointRadius: 4,
+					},
+				],
+			},
+			options: {
+				responsive: true,
+				plugins: {
+					legend: { display: false },
+				},
+				scales: {
+					x: { grid: { display: false }, ticks: { color: "#94a3b8" } },
+					y: { grid: { color: "#334155" }, ticks: { color: "#94a3b8" } },
+				},
+			},
+		});
+	} catch (error) {
+		console.error("Erro ao renderizar gráfico:", error);
+	}
+}
 
-  } catch (error) {
-    console.error('Erro ao renderizar gráfico:', error);
-  }
+function syncCurrencyOptions() {
+	const fromValue = currencyFromSelect.value;
+	const toValue = currencyToSelect.value;
+
+	if (fromValue === toValue) {
+		const primeiraDiferente = Array.from(currencyToSelect.options).find(
+			(opt) => opt.value !== fromValue,
+		);
+		if (primeiraDiferente) {
+			currencyToSelect.value = primeiraDiferente.value;
+		}
+	}
+
+	Array.from(currencyToSelect.options).forEach((option) => {
+		const isSame = option.value === currencyFromSelect.value;
+		option.disabled = isSame;
+		option.hidden = isSame;
+	});
 }
 
 function changeCurrency() {
-    const fromCurrency = currencies[currencyFromSelect.value]
-    const toCurrency = currencies[currencyToSelect.value]
+	syncCurrencyOptions();
 
-    if (fromCurrency) {
-        document.querySelector('.converter-name').innerHTML = fromCurrency.name
-        document.querySelector('.imagem-de').src = fromCurrency.image
-    }
+	const fromCurrency = currencies[currencyFromSelect.value];
+	const toCurrency = currencies[currencyToSelect.value];
 
-    if (toCurrency) {
-        document.querySelector('.convertido-name').innerHTML = toCurrency.name
-        document.querySelector('.imagem').src = toCurrency.image
-    }
+	if (fromCurrency) {
+		document.querySelector(".converter-name").textContent = fromCurrency.name;
+		document.querySelector(".imagem-de").src = fromCurrency.image;
+	}
 
-    convertValues(false)
-    atualizarGrafico()
+	if (toCurrency) {
+		document.querySelector(".convertido-name").textContent = toCurrency.name;
+		document.querySelector(".imagem").src = toCurrency.image;
+	}
+
+	convertValues(false);
+	atualizarGrafico();
 }
 
-currencyFromSelect.addEventListener('change', changeCurrency)
-currencyToSelect.addEventListener('change', changeCurrency)
-convertButton.addEventListener('click', () => convertValues(true))
-const invertButton = document.querySelector('.invert-button')
-invertButton.addEventListener('click', () => {
-  const tempValue = currencyFromSelect.value;
-  currencyFromSelect.value = currencyToSelect.value;
-  currencyToSelect.value = tempValue;
-  changeCurrency();
+converterForm.addEventListener("submit", (event) => {
+	event.preventDefault();
+	convertValues(true);
 });
 
-// 3. INSTALADO: Gerenciador de cliques nos botões de período (7D, 15D, 30D, 60D)
-document.querySelectorAll('.periodo-btn').forEach(botao => {
-  botao.addEventListener('click', (evento) => {
-    // Remove a classe 'active' do botão antigo
-    document.querySelectorAll('.periodo-btn').forEach(btn => btn.classList.remove('active'));
-    
-    // Adiciona a classe 'active' no botão que acabou de ser clicado
-    evento.target.classList.add('active');
-    
-    // Captura o número do atributo data-dias e atualiza o gráfico
-    periodoSelecionado = evento.target.getAttribute('data-dias');
-    atualizarGrafico();
-  });
+amountInput.addEventListener("input", () => {
+	if (amountInput.classList.contains("input-error")) {
+		clearError();
+	}
 });
 
-changeCurrency()
+currencyFromSelect.addEventListener("change", changeCurrency);
+currencyToSelect.addEventListener("change", changeCurrency);
 
-setInterval(async () => {
-  const rawValue = document.querySelector('.input-convertor').value
-  if (rawValue && Number(rawValue) > 0) {
-    convertValues(false);
-  }
-  atualizarGrafico();
-}, 60000)
+invertButton.addEventListener("click", () => {
+	Array.from(currencyToSelect.options).forEach((opt) => {
+		opt.disabled = false;
+		opt.hidden = false;
+	});
+
+	const tempValue = currencyFromSelect.value;
+	currencyFromSelect.value = currencyToSelect.value;
+	currencyToSelect.value = tempValue;
+	changeCurrency();
+});
+
+document.querySelectorAll(".periodo-btn").forEach((botao) => {
+	botao.addEventListener("click", (evento) => {
+		document.querySelectorAll(".periodo-btn").forEach((btn) => {
+			btn.classList.remove("active");
+		});
+		evento.target.classList.add("active");
+		periodoSelecionado = evento.target.getAttribute("data-dias");
+		atualizarGrafico();
+	});
+});
+
+document.querySelectorAll(".adicionar-valor").forEach((botao) => {
+	botao.addEventListener("click", () => {
+		const valorAdicionar = Number(botao.getAttribute("data-valor"));
+		amountInput.value = Number(amountInput.value) + valorAdicionar;
+		convertValues(true);
+	});
+});
+
+changeCurrency();
+
+setInterval(() => {
+	const rawValue = amountInput.value;
+	if (rawValue && Number(rawValue) > 0) {
+		convertValues(false);
+	}
+}, 60000);

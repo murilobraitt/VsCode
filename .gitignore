@@ -5,7 +5,6 @@ abacate.html
 for.html
 function.js
 map.js
-assets
 hamburguer.css
 hamburguer.html
 hamburguer.js
@@ -14,3 +13,6 @@ jokenpô.html
 jokenpô.js
 Bloco de notas.txt
 gerenciador-mongodb/.env
+api_keys.js
+localhost.pem
+localhost-key.pem
