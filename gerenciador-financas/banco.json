@@ -41,6 +41,24 @@
       "valor": 3000,
       "tipo": "entrada",
       "categoria": "Salario"
+    },
+    {
+      "descricao": "salario",
+      "valor": 5000,
+      "tipo": "entrada",
+      "categoria": "Salario"
+    },
+    {
+      "descricao": "aviao",
+      "valor": 5000,
+      "tipo": "saida",
+      "categoria": "Transporte"
+    },
+    {
+      "descricao": "viagem",
+      "valor": 2000,
+      "tipo": "saida",
+      "categoria": "Lazer"
     }
   ]
 }

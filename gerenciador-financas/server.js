@@ -20,9 +20,9 @@ function lerBancoDeDados() {
   return { transacoes: [] };
 }
 
-let bancoDeDados = lerBancoDeDados();
+ const bancoDeDados = lerBancoDeDados();
 
-app.get('/transacoes', (req, res) => {
+app.get('/transacoes', (_req, res) => {
   res.json(bancoDeDados.transacoes);
 });
 

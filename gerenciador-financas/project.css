@@ -198,8 +198,8 @@ main {
 
 /* Garante que o canvas do gráfico de pizza não estoure o tamanho do card [Docs] */
 .grafico-financas-container canvas {
-    max-width: 100% !important;
-    height: auto !important;
+    max-width: 100%;
+    height: auto;
     max-height: 200px;
 }
 
